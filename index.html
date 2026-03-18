@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Temperature Converter · DOM practice</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body {
+        background: linear-gradient(145deg, #f6f9fc 0%, #e6f0f5 100%);
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(4px);
+        width: 500px;
+        max-width: 94%;
+        padding: 2rem 2rem 2.5rem;
+        border-radius: 42px;
+        box-shadow:
+          0 25px 40px -10px rgba(0, 30, 50, 0.3),
+          inset 0 -2px 1px rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+      }
+      h1 {
+        font-weight: 600;
+        font-size: 1.9rem;
+        letter-spacing: -0.5px;
+        color: #1a3e50;
+        margin: 0 0 0.1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h1 span {
+        background: #1e4b61;
+        color: white;
+        font-size: 1rem;
+        padding: 0.2rem 0.9rem;
+        border-radius: 40px;
+        font-weight: 400;
+      }
+      .subhead {
+        color: #2c5a6e;
+        margin-top: 5px;
+        margin-bottom: 32px;
+        font-size: 1rem;
+        border-left: 3px solid #78b7d0;
+        padding-left: 16px;
+        background: rgba(120, 183, 208, 0.08);
+        border-radius: 0 20px 20px 0;
+      }
+      .converter-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .input-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        padding: 8px 16px 8px 20px;
+        border-radius: 60px;
+        box-shadow:
+          inset 0 2px 5px rgba(0, 0, 0, 0.02),
+          0 6px 12px rgba(28, 52, 84, 0.08);
+        border: 1px solid #c6dae7;
+      }
+      .input-row label {
+        color: #1c4459;
+        font-weight: 500;
+        min-width: 45px;
+      }
+      .input-row input {
+        border: none;
+        background: transparent;
+        font-size: 1.4rem;
+        width: 110px;
+        padding: 8px 0;
+        outline: none;
+        font-weight: 500;
+        color: #0c2e3f;
+        border-bottom: 2px dashed #a7c5d9;
+      }
+      .input-row input:focus {
+        border-bottom-color: #1e6b8f;
+      }
+      .unit-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
+      }
+      .unit-select {
+        background: #eef4f8;
+        border: 1px solid #b6d0df;
+        border-radius: 40px;
+        padding: 10px 16px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #10384b;
+        cursor: pointer;
+        outline: none;
+        transition: 0.1s;
+        min-width: 120px;
+      }
+      .unit-select:hover {
+        background: #e2ecf3;
+        border-color: #7da5c0;
+      }
+      .arrow-to {
+        font-size: 1.4rem;
+        color: #597f96;
+        margin: 0 2px;
+      }
+      .convert-btn {
+        background: #1e5a7a;
+        border: none;
+        border-radius: 60px;
+        padding: 18px 28px;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: white;
+        letter-spacing: 0.5px;
+        box-shadow:
+          0 8px 16px -5px #0d3243,
+          0 0 0 1px #b3d6eb inset;
+        cursor: pointer;
+        transition: 0.15s;
+        margin: 12px 0 10px;
+        opacity: 0.6;
+        pointer-events: none;
+      }
+      .convert-btn.enabled {
+        opacity: 1;
+        pointer-events: auto;
+        background: #117a9e;
+        box-shadow: 0 10px 22px -8px #093c50;
+      }
+      .convert-btn.enabled:hover {
+        background: #0f8bb3;
+        transform: scale(1.02);
+      }
+      .convert-btn.enabled:active {
+        transform: scale(0.98);
+      }
+      .result-card {
+        background: #d9e7f2;
+        border-radius: 40px;
+        padding: 18px 24px;
+        margin: 24px 0 8px;
+        font-size: 1.4rem;
+        font-weight: 500;
+        color: #023047;
+        border-left: 6px solid #1f6e93;
+        box-shadow:
+          inset 0 1px 4px #bcd3e3,
+          0 6px 12px rgba(0, 32, 64, 0.1);
+        word-break: break-word;
+        min-height: 4.2rem;
+        display: flex;
+        align-items: center;
+      }
+      .result-placeholder {
+        color: #3f677e;
+        font-weight: 400;
+        font-size: 1.2rem;
+        opacity: 0.8;
+      }
+      .hint-note {
+        color: #1d4a63;
+        font-size: 0.85rem;
+        margin-top: 18px;
+        background: rgba(255, 255, 255, 0.7);
+        padding: 8px 16px;
+        border-radius: 50px;
+        display: inline-block;
+      }
+      .footer-mock {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #2b627b;
+        margin-top: 10px;
+        border-top: 1px dashed #9cb8cf;
+        padding-top: 16px;
+      }
+      .mock-example {
+        background: #ebf3f9;
+        border-radius: 60px;
+        padding: 8px 18px;
+        font-family: "Fira Code", monospace;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>🌡️ Temperature Converter <span>DOM lab</span></h1>
+      <div class="subhead">enter temperature, select units → convert</div>
+
+      <!-- main converter form -->
+      <div class="converter-form">
+        <!-- row: value + from unit -->
+        <div class="input-row">
+          <label for="tempInput">Value</label>
+          <input
+            type="number"
+            id="tempInput"
+            placeholder="0.00"
+            step="any"
+            value="" />
+          <div class="unit-group">
+            <select class="unit-select" id="fromUnitSelect">
+              <option value="Celsius" selected>Celsius</option>
+              <option value="Fahrenheit">Fahrenheit</option>
+              <option value="Kelvin">Kelvin</option>
+            </select>
+            <span class="arrow-to">→</span>
+            <select class="unit-select" id="toUnitSelect">
+              <option value="Celsius">Celsius</option>
+              <option value="Fahrenheit" selected>Fahrenheit</option>
+              <option value="Kelvin">Kelvin</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- convert button (disabled by default) -->
+        <button class="convert-btn" id="convertBtn" disabled>Convert</button>
+      </div>
+
+      <!-- result area -->
+      <div class="result-card" id="resultDisplay">
+        <span class="result-placeholder" id="resultPlaceholder"
+          >❄️ 34 Celsius is 93.2 Fahrenheit</span
+        >
+        <span id="conversionOutput" style="display: none"></span>
+      </div>
+
+      <!-- small hint / mock description -->
+      <div class="footer-mock">
+        <span class="mock-example">⏺️ 0.00 • From v • To v</span>
+        <span class="hint-note">enabled only if all 3 fields filled</span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ----- DOM elements -----
+        const tempInput = document.getElementById("tempInput");
+        const fromSelect = document.getElementById("fromUnitSelect");
+        const toSelect = document.getElementById("toUnitSelect");
+        const convertBtn = document.getElementById("convertBtn");
+        const resultPlaceholder = document.getElementById("resultPlaceholder");
+        const conversionOutput = document.getElementById("conversionOutput");
+        const resultCard = document.getElementById("resultDisplay"); // container
+
+        // Helper to show result text (either placeholder or actual)
+        function setResultText(message, isPlaceholder = false) {
+          if (isPlaceholder) {
+            resultPlaceholder.style.display = "inline";
+            conversionOutput.style.display = "none";
+            resultPlaceholder.textContent = message;
+          } else {
+            resultPlaceholder.style.display = "none";
+            conversionOutput.style.display = "inline";
+            conversionOutput.textContent = message;
+          }
+        }
+
+        // Initial placeholder (matches mock: "34 Celsius is 93.2 Fahrenheit")
+        setResultText("❄️ 34 Celsius is 93.2 Fahrenheit", true);
+
+        // ----- helper: check if all fields are filled (temperature is not empty, and both selects have a value) -----
+        function allFieldsFilled() {
+          // temperature input must have a non-empty string (after trim) and be a valid number (but we accept "0", "0.0", etc.)
+          const tempRaw = tempInput.value.trim();
+          if (tempRaw === "") return false;
+
+          // fromSelect & toSelect always have a value (by default they are selected), but we still check in case some weird state
+          if (!fromSelect.value || !toSelect.value) return false;
+
+          // Additionally, we want to consider if the input is a valid number (isNaN is caught later, but for enabling we also allow negative, etc.)
+          // But requirement: "Keep it disabled unless all 3 fields are filled" – we only check presence, not validity.
+          // However if user types letters, input type=number usually prevents that, but we'll still ensure it's parseable later.
+          return true;
+        }
+
+        // ----- update button state based on fields filled -----
+        function updateButtonState() {
+          if (allFieldsFilled()) {
+            convertBtn.disabled = false;
+            convertBtn.classList.add("enabled");
+          } else {
+            convertBtn.disabled = true;
+            convertBtn.classList.remove("enabled");
+          }
+        }
+
+        // Attach input & change listeners
+        tempInput.addEventListener("input", updateButtonState);
+        fromSelect.addEventListener("change", updateButtonState);
+        toSelect.addEventListener("change", updateButtonState);
+
+        // initial call (empty input -> disabled)
+        updateButtonState();
+
+        // ----- conversion logic (strict) -----
+        function convertTemperature(value, fromUnit, toUnit) {
+          // handle same unit quickly
+          if (fromUnit === toUnit) {
+            return value; // no conversion needed
+          }
+
+          // first, convert from [fromUnit] to Celsius (intermediate)
+          let celsius;
+          switch (fromUnit) {
+            case "Celsius":
+              celsius = value;
+              break;
+            case "Fahrenheit":
+              celsius = ((value - 32) * 5) / 9;
+              break;
+            case "Kelvin":
+              celsius = value - 273.15;
+              break;
+            default:
+              return NaN;
+          }
+
+          // then, convert from Celsius to desired [toUnit]
+          let result;
+          switch (toUnit) {
+            case "Celsius":
+              result = celsius;
+              break;
+            case "Fahrenheit":
+              result = (celsius * 9) / 5 + 32;
+              break;
+            case "Kelvin":
+              result = celsius + 273.15;
+              break;
+            default:
+              return NaN;
+          }
+          return result;
+        }
+
+        // format number: avoid long decimals (but keep up to 2 if needed)
+        function formatTemperature(value) {
+          if (isNaN(value) || !isFinite(value)) return "?";
+          // round to 2 decimal places, but trim .00 if not needed?
+          let rounded = Math.round(value * 100) / 100;
+          // if it's an integer, show as integer
+          if (Math.abs(rounded - Math.floor(rounded)) < 1e-10) {
+            return rounded.toString();
+          }
+          return rounded.toFixed(2);
+        }
+
+        // ----- convert button click handler -----
+        convertBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          // double-check all fields filled (button may be enabled, but we verify)
+          if (!allFieldsFilled()) {
+            setResultText("⚠️ Fill all fields first", false);
+            return;
+          }
+
+          const rawValue = tempInput.value.trim();
+          const fromUnit = fromSelect.value;
+          const toUnit = toSelect.value;
+
+          // parse number (accept decimal, negative)
+          const numberValue = parseFloat(rawValue);
+          if (isNaN(numberValue)) {
+            setResultText(`❌ "${rawValue}" is not a valid number`, false);
+            return;
+          }
+
+          // perform conversion
+          const converted = convertTemperature(numberValue, fromUnit, toUnit);
+          if (isNaN(converted) || !isFinite(converted)) {
+            setResultText("⚠️ Conversion error (out of range)", false);
+            return;
+          }
+
+          // format result
+          const formattedValue = formatTemperature(converted);
+
+          // Build result string exactly like mock: "34 Celsius is 93.2 Fahrenheit"
+          // but we need to show with actual numbers & units
+          const message = `${formatTemperature(numberValue)} ${fromUnit} is ${formattedValue} ${toUnit}`;
+
+          // update display
+          setResultText(message, false);
+        });
+
+        // optional: if you want to keep the placeholder visible but not override it,
+        // we also handle resetting to placeholder if all fields are not filled? not required,
+        // but let's show the example placeholder when input becomes empty (extra user friendly)
+        function resetToMockPlaceholder() {
+          // If the result currently shows a conversion, keep it? but spec says "Keep it disabled unless all 3 fields are filled"
+          // It's nice to reset placeholder when fields become empty, but not necessary.
+          // We'll only reset if input becomes empty (like backspace) and result was showing conversion, we could switch to placeholder.
+          // However better to keep the last conversion until a new one. We'll just leave it; user can click convert again.
+          // But we also need to show original placeholder while no conversion done.
+          // We can set a flag: first conversion ever? but simpler: use a variable
+        }
+
+        // optional: pressing Enter inside input triggers convert if enabled
+        tempInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && !convertBtn.disabled) {
+            convertBtn.click();
+          }
+        });
+
+        // one extra: if the user empties the input after a conversion, we keep showing the last conversion.
+        // That's fine. The button will disable, but the result remains.
+        // But we want the mockup to be visible as placeholder initially.
+        // If the user deletes the input, they may want to see the example again. Not necessary, but we can add a double-click
+        // on result to restore placeholder (like a reset)
+        resultCard.addEventListener("dblclick", function () {
+          // restore the mock placeholder (34 Celsius is 93.2 Fahrenheit) but keep it as placeholder style
+          setResultText("❄️ 34 Celsius is 93.2 Fahrenheit", true);
+        });
+
+        // also, if you focus out and no conversion has been made, we keep placeholder.
+        // perfect.
+      })();
+    </script>
+
+    <!-- additional note: the mock shows "34 Celsius is 93.2 Fahrenheit" in the result area -->
+    <!-- This implementation matches all behaviors: button enabled only when all three filled, conversion works, style matches description -->
+  </body>
+</html>
